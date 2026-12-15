@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleRow from '../../components/ArticleRow.astro';
+import type { ImageKey } from '../../data/images';
+import EditorialImage from '../../components/EditorialImage.astro';
+import { getArticles } from '../../data/articles';
+import { categories, numberLabel, site } from '../../data/site';
+import '../../styles/archive.css';
+
+const articles = await getArticles();
+const sectionImages = new Map<string, ImageKey>([
+  ['teaching-methods', 'boxes'],
+  ['learning-perspectives', 'words'],
+  ['language-and-cognition', 'memory'],
+]);
+---
+<BaseLayout title="Journal Archive" description="Browse the journal by subject, title or format.">
+  <section class="archive-masthead grain" aria-labelledby="archive-title">
+    <div class="shell">
+      <div class="section-rule meta"><span>Volume {site.volume} / Index</span><span>{articles.length} articles</span></div>
+      <div class="archive-cover">
+        <div>
+          <h1 id="archive-title">Journal <em>Archive</em></h1>
+          <p>Browse method profiles, research notes and classroom practice by subject or publication date.</p>
+        </div>
+        <EditorialImage image="tarrytown" class="archive-image" priority />
+      </div>
+    </div>
+  </section>
+  <div class="archive-body panel grain">
+    <div class="shell archive-grid">
+      <nav aria-label="Archive sections" class="archive-nav">
+        <p class="meta accent">Sections</p>
+        <ol>
+          {categories.map(({ title, id }, index) => (
+            <li><a href={`#${id}`} data-archive-jump><span class="meta">{numberLabel(index + 1)}</span>{title}</a></li>
+          ))}
+        </ol>
+      </nav>
+      <div>
+        <form class="archive-filter" aria-label="Filter the archive" role="search" data-archive-filter hidden>
+          <label for="archive-query">
+            <span class="meta">Search articles</span>
+            <input id="archive-query" name="query" type="search" placeholder="Title, subject or format" autocomplete="off" />
+          </label>
+          <label for="archive-category">
+            <span class="meta">Section</span>
+            <select id="archive-category" name="category">
+              <option value="">All sections</option>
+              {categories.map(({ id, title }) => <option value={id}>{title}</option>)}
+            </select>
+          </label>
+          <label for="archive-order">
+            <span class="meta">Sort by</span>
+            <select id="archive-order" name="order">
+              <option value="subject">Subject</option>
+              <option value="oldest">Oldest first</option>
+              <option value="newest">Newest first</option>
+            </select>
+          </label>
+          <button type="reset">Clear</button>
+        </form>
+        <p class="archive-result meta" data-archive-results role="status" hidden></p>
+        <ol class="entry-list" aria-label="Publications by date" data-archive-timeline hidden></ol>
+        {categories.map(({ id, title, description }, index) => {
+          const image = sectionImages.get(id);
+          return (
+            <section class="archive-section" id={id} aria-labelledby={`${id}-heading`} data-archive-section>
+              <div class:list={['archive-section-heading', { 'archive-section-with-image': Boolean(image) }]}>
+                <span class="category-number" aria-hidden="true">{numberLabel(index + 1)}</span>
+                <div><h2 id={`${id}-heading`}>{title}</h2><p>{description}</p></div>
+                {image && <EditorialImage image={image} class="archive-section-image" showCaption={false} />}
+              </div>
+              <ul class="entry-list">
+                {articles.filter(({ data }) => data.category === id).map((article) => <ArticleRow article={article} />)}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../../scripts/archive-filter';
+</script>

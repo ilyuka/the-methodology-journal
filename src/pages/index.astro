@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EditorialImage from '../components/EditorialImage.astro';
+import FeaturedArticle from '../components/FeaturedArticle.astro';
+import TeachingMaterial from '../components/TeachingMaterial.astro';
+import PublicationMeta from '../components/PublicationMeta.astro';
+import { getArticles, publications } from '../data/articles';
+import type { ImageKey } from '../data/images';
+import { articleUrl, categories, categoryUrl, numberLabel, url } from '../data/site';
+import '../styles/home.css';
+
+const articles = await getArticles();
+const published = publications(articles);
+// Use only inspected object imagery here, independently of article cover images.
+const plateImages: Partial<Record<string, ImageKey>> = {
+  'approach-method-procedure-technique': 'boxes',
+  'grammar-translation-method': 'grammarTitle',
+  'oral-approach-slt': 'montessoriCover',
+  'direct-method': 'boxes',
+  'audiolingual-method': 'audio',
+  'cognitive-code-learning': 'naming',
+  tpr: 'montessoriCover',
+  'silent-way': 'grammarTitle',
+  clt: 'boxes',
+  tblt: 'naming',
+  'project-based-learning': 'montessoriCover',
+  'lexical-approach': 'boxes',
+  'usage-based-perspectives': 'grammarTitle',
+  'cognitive-approaches': 'memory',
+  'communicative-cognitive-approach': 'naming',
+  'ai-ict-in-cca': 'audio',
+};
+const features = [...published].reverse().map(article => ({
+  article,
+  image: plateImages[article.data.slug] ?? 'grammarTitle',
+}));
+const topics = categories.filter(({ id }) => articles.some(({ data }) => data.category === id));
+---
+<BaseLayout image={features[0]?.image ?? null}>
+  <div class="grain">
+    {features.length > 0 && <FeaturedArticle features={features} />}
+    <section class="shell dispatches" aria-labelledby="latest" id="publications">
+      <div class="section-heading">
+        <h2 id="latest">Latest <em>dispatches</em></h2>
+        <div class="dispatch-links">
+          <a class="text-link" href={url('approaches/')}>Full archive ↗</a>
+          <a class="text-link" href={url('rss.xml')}>Subscribe via RSS</a>
+        </div>
+      </div>
+      <ol class="stream">
+        {published.map(({ data }, index) => (
+          <li>
+            <article class:list={{ 'dispatch-latest': index === 0 }} data-format={data.type}>
+              <div class="rubric">
+                {index === 0 && <span class="meta latest-label">Latest post</span>}
+                <span class="meta">{data.type}</span>
+                <span>{categories.find(({ id }) => id === data.category)?.title}</span>
+              </div>
+              <div class="story">
+                <h3><a href={articleUrl(data.slug)}>{data.title}</a></h3>
+                <p>{data.excerpt}</p>
+                <PublicationMeta data={data} dateFirst showNew={false} />
+                {index === 0 && <a class="text-link dispatch-read" href={articleUrl(data.slug)}>
+                  Read the article <span aria-hidden="true">↗</span>
+                </a>}
+              </div>
+              {data.material && <TeachingMaterial data={data} compact />}
+            </article>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+  <section class="panel grain directory" aria-labelledby="directory-title">
+    <div class="shell">
+      <div>
+        <h2 id="directory-title">Explore the <em>archive</em></h2>
+        <EditorialImage image="montessoriCover" class="directory-image" />
+        <a class="text-link" href={url('approaches/')}>Browse all {articles.length} articles ↗</a>
+      </div>
+      <ol>
+        {topics.map(({ id, title }) => <li><a href={categoryUrl(id)}>
+          <span class="meta">{numberLabel(categories.findIndex((topic) => topic.id === id) + 1)}</span>{title}
+        </a></li>)}
+      </ol>
+    </div>
+  </section>
+  <section class="shell mission">
+    <h2 class="meta">About the journal</h2>
+    <div>
+      <p>What makes a language lesson work? We trace ideas from the pages of early grammars to the exchanges between teachers and learners today.</p>
+      <a class="text-link" href={url('about/')}>About the publication ↗</a>
+    </div>
+  </section>
+</BaseLayout>

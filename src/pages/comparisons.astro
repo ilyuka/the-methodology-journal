@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { articleUrl, url } from '../data/site';
+import '../styles/article.css';
+
+import { getArticles } from '../data/articles';
+
+const available = new Set((await getArticles()).map(({ data }) => data.slug));
+const studies = [
+  {
+    label: 'Grammar-Translation',
+    slug: 'grammar-translation-method',
+    cells: ['Explains forms and reviews translations.', 'Analyses written text and compares meanings across languages.', 'A translation that preserves meaning and uses the intended forms.'],
+  },
+  {
+    label: 'Audiolingual Method',
+    slug: 'audiolingual-method',
+    cells: ['Models responses, cues practice and gives corrective feedback.', 'Repeats or varies patterns in dialogues and drills.', 'An appropriate response using the practised pattern.'],
+  },
+  {
+    label: 'Communicative Language Teaching',
+    slug: 'clt',
+    cells: ['Sets an interaction goal and supports the exchange.', 'Uses available language to negotiate or clarify meaning.', 'A partner understands the intended message and can respond.'],
+  },
+  {
+    label: 'Task-Based Language Teaching',
+    slug: 'tblt',
+    cells: ['Designs a task and follows up on language that emerges.', 'Uses language to arrive at a decision, solution or other outcome.', 'Completion of the task, with separate attention to language use.'],
+  },
+];
+---
+<BaseLayout title="Comparative Studies" description="Compare teacher and learner roles, classroom interaction and evidence of learning across ELT approaches.">
+  <header class="interior-head grain">
+    <div class="shell">
+      <p class="meta accent">The journal / Studies</p>
+      <h1>Comparative <em>Studies</em></h1>
+      <p>Place different classroom traditions side by side and ask what each expects teachers and learners to do.</p>
+    </div>
+  </header>
+  <div class="panel grain interior-body">
+    <div class="shell">
+      <section aria-labelledby="roles-heading">
+        <h2 id="roles-heading">Roles and classroom evidence</h2>
+        <p class="measure">These illustrative scenarios show how different goals invite different kinds of evidence. Teachers can adapt techniques across traditions as their objectives change.</p>
+        <div class="comparison-table" role="region" aria-label="Comparison of four teaching traditions" tabindex="0">
+          <table>
+            <caption>Four teaching traditions in practice</caption>
+            <thead><tr><th scope="col">Tradition</th><th scope="col">Teacher’s role</th><th scope="col">Learner’s role</th><th scope="col">Evidence in the lesson</th></tr></thead>
+            <tbody>
+              {studies.map(({ label, slug, cells }) => <tr><th scope="row">{available.has(slug) ? <a href={articleUrl(slug)}>{label}</a> : label}</th>{cells.map((cell) => <td>{cell}</td>)}</tr>)}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="study-note prose" aria-labelledby="example-heading">
+        <h2 id="example-heading">One situation, two priorities</h2>
+        <p>Two activities in a shopping lesson can share vocabulary and expressions while producing different evidence of learning.</p>
+        <figure class="study-diagram">
+          <figcaption class="meta accent">Activity and evidence</figcaption>
+          <dl>
+            <div><dt>Rehearse a request</dt><dd>A learner asks about the price clearly.</dd></div>
+            <div><dt>Shop within a budget</dt><dd>A pair selects items and explains its choices.</dd></div>
+          </dl>
+        </figure>
+        <p>For a broader account of the traditions, see Richards and Rodgers’ <a href="https://www.cambridge.org/core/books/approaches-and-methods-in-language-teaching/340332E115A61DCBC3408E034FC706FC">Approaches and Methods in Language Teaching</a>.</p>
+      </section>
+      <a class="text-link" href={url('approaches/')}>Explore the archive <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</BaseLayout>

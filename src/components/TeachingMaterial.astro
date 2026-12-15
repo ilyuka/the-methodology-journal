@@ -1,0 +1,44 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props {
+  data: CollectionEntry<'approaches'>['data'];
+  compact?: boolean;
+}
+const { data, compact = false } = Astro.props;
+const material = data.material;
+---
+{material && <figure class:list={['material', { compact }]} data-subject={data.category}>
+  <figcaption class="meta">{material.label}</figcaption>
+  <div>
+    <p>{material.first}</p>
+    <p>{material.second}</p>
+  </div>
+  {!compact && <p class="prompt">{material.prompt}</p>}
+</figure>}
+<style>
+  .material {
+    --stock: #b7d7f0;
+    --ink: #122234;
+    background: var(--stock);
+    color: var(--ink);
+    padding: clamp(1.4rem, 3.2vw, 3.4rem);
+    display: grid;
+    gap: clamp(1.8rem, 4vw, 4rem);
+    container-type: inline-size;
+  }
+  [data-subject="contemporary"], [data-subject="learning-perspectives"] {
+    --stock: #d7cefb;
+    --ink: #251849;
+  }
+  [data-subject="classroom-practice"], [data-subject="language-and-cognition"] {
+    --stock: #bce3d6;
+    --ink: #113930;
+  }
+  figcaption { border-top: 2px solid; padding-top: .6rem; }
+  .material div { font: 600 clamp(1.5rem, 8cqw, 3.3rem)/1.07 var(--serif); letter-spacing: -.025em; }
+  .material div p + p { margin: .7em 0 0 9%; font-style: italic; }
+  .prompt { font-weight: 500; border-top: 1px solid; padding-top: 1rem; line-height: 1.45; }
+  .compact { padding: 1rem; gap: .85rem; }
+  .compact div { font-size: clamp(1.1rem, 10cqw, 1.65rem); }
+  .compact figcaption { font-size: .68rem; }
+</style>

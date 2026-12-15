@@ -1,0 +1,27 @@
+---
+import { render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { getArticles, publications } from '../../data/articles';
+
+export async function getStaticPaths() {
+  const entries = await getArticles();
+  const articles = [...publications(entries).reverse(), ...entries.filter(({ data }) => data.status !== 'published')];
+  return articles.map((entry, index) => ({
+    params: { slug: entry.data.slug },
+    props: {
+      entry,
+      previous: articles[index - 1],
+      next: articles[index + 1],
+      related: entry.data.related.flatMap((slug) => articles.filter(({ data }) => data.slug === slug)),
+    },
+  }));
+}
+
+const { entry } = Astro.props;
+const rendered = entry.data.status === 'forthcoming' ? undefined : await render(entry);
+const Content = rendered?.Content;
+const sections = rendered?.headings.filter(({ depth }) => depth === 2) ?? [];
+---
+<ArticleLayout {...Astro.props} sections={sections}>
+  {Content && <Content />}
+</ArticleLayout>

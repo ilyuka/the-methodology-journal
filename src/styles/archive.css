@@ -1,0 +1,96 @@
+.archive-masthead { padding-block: 0 clamp(2.5rem, 6vw, 5rem); background: var(--background); }
+.archive-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.6fr);
+  align-items: end;
+  gap: 2rem clamp(2rem, 5vw, 6.5rem);
+  margin-top: clamp(2.2rem, 5vw, 4.5rem);
+}
+.archive-cover h1 {
+  font-size: clamp(4.2rem, 8.5vw, 9.5rem);
+  line-height: 0.75;
+}
+.archive-cover h1 em { display: block; padding-block: 0.13em; color: var(--white); }
+.archive-cover p { max-width: 46ch; margin-top: 1.1rem; color: var(--muted); }
+.archive-image .image-window { aspect-ratio: 1.64; }
+.archive-image img { object-position: 70% 42%; }
+.archive-body { padding-block: clamp(2.25rem, 5vw, 4.5rem) var(--section); }
+.archive-grid {
+  display: grid;
+  grid-template-columns: minmax(9rem, 0.3fr) minmax(0, 1fr);
+  gap: 2rem clamp(2rem, 5vw, 6rem);
+  align-items: start;
+}
+.archive-nav { position: sticky; top: 1.75rem; }
+.archive-nav ol { display: grid; margin: 0.95rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.archive-nav a {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: 0.7rem;
+  padding-block: 0.58rem;
+  border-bottom: 1px solid var(--rule);
+  color: var(--subtle);
+  text-decoration: none;
+  line-height: 1.35;
+}
+.archive-nav a:hover { color: var(--accent); text-decoration: underline; }
+.archive-nav a span { color: var(--accent); }
+.archive-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) minmax(0, 0.72fr) auto;
+  align-items: end;
+  gap: 0.65rem 1rem;
+}
+.archive-filter label { display: grid; gap: 0.35rem; min-width: 0; }
+.archive-filter label span { color: var(--accent); }
+.archive-filter :is(input, select, button) {
+  min-height: 2.85rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  width: 100%;
+}
+.archive-filter input::placeholder { color: var(--subtle); opacity: 1; }
+.archive-filter button:hover { color: var(--white); background: var(--deep-red); }
+.archive-result { margin-block: 1rem 2rem; color: var(--subtle); }
+.archive-section + .archive-section { margin-top: clamp(2.5rem, 5vw, 4.5rem); }
+.archive-section-heading {
+  display: grid;
+  grid-template-columns: clamp(2.2rem, 4.6vw, 4.5rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--rule);
+}
+.archive-section-heading .category-number {
+  color: var(--accent);
+  font: 400 clamp(2.15rem, 4.3vw, 4.5rem)/0.88 var(--serif);
+}
+.archive-section-heading h2 { font-size: clamp(2.15rem, 4.5vw, 4.5rem); }
+.archive-section-heading p { margin-top: 0.4rem; color: var(--subtle); }
+.archive-section-with-image { grid-template-columns: clamp(2.2rem, 4.6vw, 4.5rem) minmax(0, 1fr) clamp(5rem, 10vw, 9.5rem); }
+.archive-section-image .image-window { aspect-ratio: 1.65; }
+.archive-section-image img { object-position: 63% 55%; }
+
+@media (max-width: 840px) {
+  .archive-grid { grid-template-columns: minmax(0, 1fr); }
+  .archive-nav { position: static; }
+  .archive-nav ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.35rem; }
+  .archive-nav a { height: 100%; }
+}
+@media (max-width: 620px) {
+  .archive-cover { grid-template-columns: minmax(0, 1fr); }
+  .archive-filter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .archive-filter label:first-child { grid-column: 1 / -1; }
+  .archive-filter button { width: auto; justify-self: start; }
+  .archive-section-with-image { grid-template-columns: 2.2rem minmax(0, 1fr); }
+  .archive-section-image { grid-column: 2; width: min(9.5rem, 100%); }
+}
+.archive-section .entry-text h3 { margin-top: .35rem; line-height: 1.05; }
+.archive-section .entry-text .meta { letter-spacing: .08em; }
+.archive-section .entry-details { font-size: .75rem; }
+.archive-nav .meta:first-child { border-left: 2px solid var(--red); padding-left: .5rem; }
+.archive-section-heading h2, .entry-text h3, .archive-nav a { overflow-wrap: anywhere; }

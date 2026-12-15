@@ -1,0 +1,26 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props {
+  data: CollectionEntry<'approaches'>['data'];
+  dateFirst?: boolean;
+  showNew?: boolean;
+}
+const { data, dateFirst = false, showNew = true } = Astro.props;
+const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+const published = data.status === 'published' && data.publishedAt;
+const updated = published && data.updatedAt && data.updatedAt > published ? data.updatedAt : null;
+---
+<div class:list={['credits', { 'date-first': dateFirst }]}>
+  {data.author && <span>By {data.author}</span>}
+  {published && <time class="publication-date" datetime={published.toISOString()}>{dateFormat.format(published)}</time>}
+  {showNew && published && <b class="meta" data-new={published.toISOString()} hidden>New</b>}
+  {updated && <time datetime={updated.toISOString()}><b class="meta">Updated</b> {dateFormat.format(updated)}</time>}
+  {data.readingTime && <span>{data.readingTime} min read</span>}
+</div>
+<script>
+  const now = Date.now();
+  for (const badge of document.querySelectorAll<HTMLElement>('[data-new]')) {
+    const age = now - Date.parse(badge.dataset.new!);
+    badge.hidden = !(age >= 0 && age < 7 * 86400000);
+  }
+</script>

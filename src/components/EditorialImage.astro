@@ -1,0 +1,22 @@
+---
+import { images, type ImageKey } from '../data/images';
+import { url } from '../data/site';
+
+interface Props {
+  image: ImageKey;
+  class?: string;
+  priority?: boolean;
+  showCaption?: boolean;
+}
+
+const { image, class: className, priority = false, showCaption = true } = Astro.props;
+const { file, alt, width, height, caption, credit } = images[image];
+---
+<figure class:list={['editorial-image', className]}>
+  <div class="image-window">
+    <img src={url(`images/${file}`)} srcset={width > 550 ? url('images/' + file.replace('.webp', '-420.webp')) + ' 420w, ' + url('images/' + file) + ' ' + width + 'w' : undefined}
+      sizes="(max-width: 720px) 95vw, 65vw" alt={alt} width={width} height={height}
+      loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" />
+  </div>
+  {showCaption && <figcaption class="meta"><span>{caption}</span><span>{credit}</span></figcaption>}
+</figure>

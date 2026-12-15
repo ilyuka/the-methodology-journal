@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../data/site';
+import '../styles/article.css';
+---
+<BaseLayout title="Page not found" noIndex>
+  <section class="interior-head grain not-found">
+    <div class="shell">
+      <p class="meta accent">Error 404</p>
+      <h1>Page <em>not found.</em></h1>
+      <p>Return to the archive to browse the current issue.</p>
+      <a class="outline-link" href={url('approaches/')}>Explore the Archive <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+</BaseLayout>

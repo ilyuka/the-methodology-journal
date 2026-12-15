@@ -1,0 +1,24 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { articleUrl, categories } from '../data/site';
+interface Props { article: CollectionEntry<'approaches'> }
+const { article: { data } } = Astro.props;
+const category = categories.find(({ id }) => id === data.category);
+---
+<li class="entry" data-archive-entry>
+  <a class="entry-link" href={articleUrl(data.slug)}>
+    <div class="entry-text">
+      <span class="meta accent">{category?.title} · {data.type}</span>
+      <h3>{data.title}</h3>
+      <p>{data.excerpt}</p>
+    </div>
+    <span class="entry-details meta">
+      {data.status === 'published' && data.publishedAt ? <>
+        <span>By {data.author}</span>
+        <time datetime={data.publishedAt.toISOString()}>{data.publishedAt.toLocaleDateString('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })}</time>
+        <span>{data.readingTime} min read</span>
+      </> : <span>{data.status === 'sample' ? 'Preview' : 'Forthcoming'}</span>}
+    </span>
+    <span class="entry-arrow" aria-hidden="true">↗</span>
+  </a>
+</li>

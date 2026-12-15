@@ -1,0 +1,20 @@
+---
+import { navigation, site, url } from '../data/site';
+import Wordmark from './Wordmark.astro';
+---
+<footer class="site-footer">
+  <div class="shell">
+    <div class="footer-main">
+      <Wordmark />
+      <nav aria-label="Footer">
+        {navigation.map(({ href, label }) => <a href={url(href)}>{label}</a>)}
+        <a href={url('image-credits/')}>Image credits</a>
+        <a href={url('rss.xml')}>Subscribe via RSS</a>
+      </nav>
+    </div>
+    <div class="footer-meta meta">
+      <span>© {site.year} {site.title} · Vol. {site.volume} / Issue {site.edition} · {site.author}</span>
+      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </div>
+</footer>

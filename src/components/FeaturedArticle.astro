@@ -1,0 +1,44 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { ImageKey } from '../data/images';
+import PlateStack from './PlateStack.astro';
+import { articleUrl, categories, numberLabel } from '../data/site';
+
+interface Props {
+  features: { article: CollectionEntry<'approaches'>; image: ImageKey }[];
+}
+const { features } = Astro.props;
+const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+const shortCaptions: Partial<Record<string, string>> = {
+  'communicative-cognitive-approach': 'Communicative-cognitive foundations',
+  'ai-ict-in-cca': 'AI and ICT in lesson design',
+};
+---
+<section class="lead shell" aria-label="Publication image archive" data-feature-selector>
+  <PlateStack plates={features.map(({ article: { data }, image }) => ({
+    title: data.title,
+    caption: shortCaptions[data.slug] ?? data.shortTitle ?? data.title.split(':')[0],
+    image,
+  }))} />
+  <div class="stack-footer">
+    <div>
+      {features.map(({ article: { data } }, index) => (
+        <div class="stack-article" data-feature-copy hidden={index !== 0}>
+          <div class="stack-meta meta">
+            <span>{categories.find(({ id }) => id === data.category)?.title}</span>
+            {data.publishedAt && <time datetime={data.publishedAt.toISOString()}>{dateFormat.format(data.publishedAt)}</time>}
+          </div>
+          <h2>{data.title}</h2>
+          <p>{data.excerpt}</p>
+          <a class="text-link" href={articleUrl(data.slug)}>Read the article <span aria-hidden="true">↗</span></a>
+        </div>
+      ))}
+    </div>
+    {features.length > 1 && <div class="plate-controls" hidden>
+      <button type="button" aria-label="Previous publication" data-stack-step="-1">←</button>
+      <span class="meta"><span data-stack-count>01</span> / {numberLabel(features.length)}</span>
+      <button type="button" aria-label="Next publication" data-stack-step="1">→</button>
+    </div>}
+  </div>
+  <p class="sr-only" aria-live="polite" aria-atomic="true" data-feature-announcement></p>
+</section>

@@ -1,0 +1,81 @@
+---
+import { images, type ImageKey } from '../data/images';
+import { url } from '../data/site';
+
+interface Props { plates: { title: string; caption: string; image: ImageKey }[] }
+const { plates } = Astro.props;
+---
+<div class="frames" role="group" aria-label="Choose a publication" data-stack-frames>
+  {plates.map(({ image, title, caption }, index) => {
+    const { file, alt, width, height } = images[image];
+    const src = url(`images/${file}`);
+    const srcset = width > 550 ? `${url('images/' + file.replace('.webp', '-420.webp'))} 420w, ${src} ${width}w` : undefined;
+    return (
+      <div class="plate" data-depth={index} style={`--depth: ${index}`}>
+        <button class="plate-select" type="button" aria-label={title} aria-pressed={index === 0 ? 'true' : 'false'} disabled>
+          <span class="plate-caption" aria-hidden="true">
+            <span class="plate-caption-title">{title}</span>
+            <span class="plate-caption-short">{caption}</span>
+            <span class="plate-caption-index">{String(index + 1).padStart(2, '0')}</span>
+          </span>
+          <img src={src} srcset={srcset} sizes="(max-width: 720px) 57vw, (max-width: 1500px) 30vw, 450px"
+            alt={alt} width={width} height={height} loading={index < 3 ? 'eager' : 'lazy'}
+            fetchpriority={index === 0 ? 'high' : undefined} decoding="async" />
+        </button>
+      </div>
+    );
+  })}
+</div>
+<script>
+  const selector = document.querySelector<HTMLElement>('[data-feature-selector]');
+  const frames = selector?.querySelector<HTMLElement>('[data-stack-frames]');
+  const controls = selector?.querySelector<HTMLElement>('.plate-controls');
+
+  if (selector && frames && controls) {
+    const plates = [...frames.querySelectorAll<HTMLElement>('.plate')];
+    const buttons = [...frames.querySelectorAll<HTMLButtonElement>('.plate-select')];
+    const copies = [...selector.querySelectorAll<HTMLElement>('[data-feature-copy]')];
+    const announcement = selector.querySelector<HTMLElement>('[data-feature-announcement]');
+    const count = controls.querySelector<HTMLElement>('[data-stack-count]');
+    let current = 0;
+
+    function select(index: number, moveFocus = false) {
+      current = (index + plates.length) % plates.length;
+      plates.forEach((plate, i) => {
+        const active = i === current;
+        const depth = (i - current + plates.length) % plates.length;
+        plate.dataset.depth = String(depth);
+        plate.style.setProperty('--depth', String(depth));
+        buttons[i].setAttribute('aria-pressed', String(active));
+        buttons[i].tabIndex = active ? 0 : -1;
+        copies[i].hidden = !active;
+      });
+      if (count) count.textContent = String(current + 1).padStart(2, '0');
+      if (announcement) {
+        announcement.textContent = `${buttons[current].getAttribute('aria-label')}, ${current + 1} of ${plates.length}`;
+      }
+      if (moveFocus) buttons[current].focus({ preventScroll: true });
+    }
+
+    controls.hidden = false;
+    buttons.forEach((button, index) => {
+      button.disabled = false;
+      button.tabIndex = index === 0 ? 0 : -1;
+      button.addEventListener('click', () => select(index));
+    });
+    controls.querySelectorAll<HTMLButtonElement>('[data-stack-step]').forEach(button => {
+      button.addEventListener('click', () => select(current + Number(button.dataset.stackStep)));
+    });
+    frames.addEventListener('keydown', (event) => {
+      const byKey: Record<string, number> = {
+        ArrowLeft: current - 1,
+        ArrowRight: current + 1,
+        Home: 0,
+        End: plates.length - 1,
+      };
+      if (!Object.hasOwn(byKey, event.key)) return;
+      event.preventDefault();
+      select(byKey[event.key], true);
+    });
+  }
+</script>

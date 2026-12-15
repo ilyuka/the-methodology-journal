@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EditorialImage from '../components/EditorialImage.astro';
+import { site, url } from '../data/site';
+import '../styles/article.css';
+---
+<BaseLayout title="About the Journal" description={site.description}>
+  <header class="interior-head grain">
+    <div class="shell">
+      <p class="meta accent">The publication</p>
+      <h1>About the <em>Journal</em></h1>
+      <p>An independent publication about language teaching methodology.</p>
+    </div>
+  </header>
+  <div class="panel grain interior-body">
+    <div class="shell about-grid">
+      <div class="prose">
+        <h2>Inside a language lesson</h2>
+        <p>{site.description}</p>
+        <p>Our method profiles revisit the history of English language teaching. Research notes explore how people learn, and classroom features show how teachers put those ideas to work.</p>
+        <h2>Author &amp; Editor</h2>
+        <p>{site.author}</p>
+        <p>Email <a href={`mailto:${site.email}`}>{site.email}</a></p>
+        <h2>Illustrations</h2>
+        <p>Historical photographs and textbook plates document earlier classrooms. Contemporary features include teaching examples that readers can try and adapt.</p>
+        <a class="text-link" href={url('approaches/')}>Explore the archive <span aria-hidden="true">↗</span></a>
+      </div>
+      <EditorialImage image="garden" class="about-image" />
+    </div>
+  </div>
+</BaseLayout>

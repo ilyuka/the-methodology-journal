@@ -1,0 +1,28 @@
+---
+import { navigation, site, url } from '../data/site';
+import Wordmark from './Wordmark.astro';
+const home = Astro.url.pathname === url();
+---
+<header class:list={['site-header', 'grain', { front: home }]}>
+  <div class="shell">
+    <div class="header-inner">
+      {home ? <h1 class="masthead"><span>The</span> Methodology <em>Journal</em></h1> : <Wordmark />}
+      <button class="menu-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false" hidden>
+        <span data-menu-label>Menu</span><span class="menu-icon" aria-hidden="true"></span>
+      </button>
+      <nav id="primary-navigation" class="site-nav" aria-label="Primary">
+        {navigation.map(({ href, label }) => (
+          <a href={url(href)} aria-current={Astro.url.pathname === url(href) ? 'page' :
+            href && Astro.url.pathname.startsWith(url(href)) ? 'location' : undefined}>{label}</a>
+        ))}
+      </nav>
+    </div>
+    {home && <div class="dateline meta">
+      <span>Independent writing on English language teaching</span>
+      <span>Vol. {site.volume} &nbsp; / &nbsp; Issue {site.edition} &nbsp; / &nbsp; {site.year}</span>
+    </div>}
+  </div>
+</header>
+<script>
+  import '../scripts/menu';
+</script>

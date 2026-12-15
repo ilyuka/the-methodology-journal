@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EditorialImage from '../components/EditorialImage.astro';
+import { images, type ImageKey } from '../data/images';
+import '../styles/article.css';
+---
+<BaseLayout title="Image credits">
+  <header class="interior-head grain"><div class="shell">
+    <h1>Image <em>credits</em></h1>
+    <p>The historical plates come from digitized books in Project Gutenberg, via GITenberg. The source catalog lists each volume as public domain in the United States. No attribution is required there. The journal presents WebP reproductions and cropped details. The homepage uses book typography, a photograph of grammar materials and a photograph of an early recording device. The collection also includes separately credited photographs from The Turing Way Book Dash. The teaching examples are original classroom materials.</p>
+  </div></header>
+  <div class="shell sources">
+    {Object.entries(images).map(([key, image]) => <section id={key}>
+      <EditorialImage image={key as ImageKey} showCaption={false} />
+      <div>
+        <h2>{image.caption}</h2>
+        <p>{image.creator} · <a href={image.book}>{image.credit}</a></p>
+        <p>{image.file}{image.width > 550 && ' · ' + image.file.replace('.webp','-420.webp')}</p>
+        <a href={image.source}>Original image</a> · <a href={image.rights}>{'license' in image ? image.license : 'Rights record'}</a>
+      </div>
+    </section>)}
+  </div>
+</BaseLayout>
+<style>
+  section { display: grid; grid-template-columns: 20% minmax(0,1fr); gap: 4vw; padding: 2rem 0; border-top: 1px solid var(--border); }
+  h2 { font-size: clamp(1.7rem,3vw,3rem); margin-bottom: .6rem; }
+  p { color: var(--muted); overflow-wrap: anywhere; }
+  a { text-underline-offset: .2em; }
+  @media(max-width: 550px) { section { grid-template-columns: 1fr; } section :global(figure) { width: 45%; } }
+</style>
